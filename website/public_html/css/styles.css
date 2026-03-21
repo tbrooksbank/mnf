@@ -1026,3 +1026,50 @@ body {
         width: auto;
     }
 }
+
+/* ===== Payments ===== */
+
+.league-table tbody tr.balance-owed {
+    background-color: #fff3e0;
+}
+
+.league-table tbody tr.balance-credit {
+    background-color: #e8f5e9;
+}
+
+.balance-owed-text {
+    color: var(--danger-color);
+    font-weight: 600;
+}
+
+.balance-credit-text {
+    color: var(--win-color);
+    font-weight: 600;
+}
+
+.balance-settled {
+    color: #888;
+    font-style: italic;
+}
+
+.payment-note {
+    color: #777;
+    font-size: 0.85rem;
+}
+
+.rate-date {
+    color: #777;
+    font-size: 0.85rem;
+    margin-left: 0.4rem;
+}
+
+.rate-info {
+    font-size: 0.8rem;
+    font-weight: normal;
+    color: #888;
+    margin-left: 0.4rem;
+}
+
+.stat-number--outstanding {
+    color: var(--danger-color);
+}

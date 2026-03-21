@@ -4,21 +4,32 @@ require_once __DIR__ . '/includes/layout.php';
 
 $db = get_db();
 
-$next_game = $db->query("
-    SELECT ng.team, p.name
-    FROM next_game ng
-    JOIN players p ON p.id = ng.player_id
-    ORDER BY ng.team, p.name
-")->fetchAll();
+$ng = $db->query("SELECT teams_announced, railway, expected_date FROM next_game WHERE id = 1")->fetch() ?: [];
+$teams_announced = (bool)($ng['teams_announced'] ?? 0);
+$railway         = $ng['railway'] ?? null;
+$expected_date   = $ng['expected_date'] ?? null;
+$date_display    = $expected_date ? (new DateTime($expected_date))->format('D j M') : null;
+
+$next_game = [];
+if ($teams_announced) {
+    $next_game = $db->query("
+        SELECT ngp.team, p.name
+        FROM next_game_players ngp
+        JOIN players p ON p.id = ngp.player_id
+        ORDER BY ngp.team, p.name
+    ")->fetchAll();
+}
 
 $bibs    = array_values(array_filter($next_game, fn($r) => $r['team'] === 'bibs'));
 $colours = array_values(array_filter($next_game, fn($r) => $r['team'] === 'colours'));
-$railway = $db->query("SELECT railway FROM next_game_meta WHERE id = 1")->fetchColumn() ?: null;
 
 render_header('Team Sheet', 'Team Sheet');
 ?>
 <div class="container">
     <h1 class="page-title">Team Sheet</h1>
+    <?php if ($date_display): ?>
+    <p class="next-game-date">Next game: <?= htmlspecialchars($date_display) ?></p>
+    <?php endif; ?>
     <?php if (empty($next_game)): ?>
     <p class="tbc">Teams TBC — check back soon.</p>
     <?php else: ?>

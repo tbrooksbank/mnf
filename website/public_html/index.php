@@ -6,12 +6,18 @@ $db = get_db();
 
 $recent_match = $db->query("SELECT * FROM matches ORDER BY date DESC LIMIT 1")->fetch();
 
-$next_game = $db->query("
-    SELECT ng.team, p.name
-    FROM next_game ng
-    JOIN players p ON p.id = ng.player_id
-    ORDER BY ng.team, p.name
-")->fetchAll();
+$ng = $db->query("SELECT teams_announced FROM next_game WHERE id = 1")->fetch() ?: [];
+$teams_announced = (bool)($ng['teams_announced'] ?? 0);
+
+$next_game = [];
+if ($teams_announced) {
+    $next_game = $db->query("
+        SELECT ngp.team, p.name
+        FROM next_game_players ngp
+        JOIN players p ON p.id = ngp.player_id
+        ORDER BY ngp.team, p.name
+    ")->fetchAll();
+}
 
 $bibs    = array_values(array_filter($next_game, fn($r) => $r['team'] === 'bibs'));
 $colours = array_values(array_filter($next_game, fn($r) => $r['team'] === 'colours'));

@@ -29,16 +29,40 @@ CREATE TABLE match_players (
 -- Index for faster player queries
 CREATE INDEX idx_match_players_player ON match_players(player_id);
 
--- Next game team sheet
+-- Next game (single-row: game metadata)
 CREATE TABLE IF NOT EXISTS next_game (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id              INTEGER PRIMARY KEY CHECK(id = 1),
+    railway         TEXT    CHECK(railway IN ('bibs', 'colours')),
+    teams_announced INTEGER NOT NULL DEFAULT 0 CHECK(teams_announced IN (0, 1)),
+    expected_date   TEXT
+);
+
+-- Next game players (per-player team assignments)
+CREATE TABLE IF NOT EXISTS next_game_players (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
     player_id INTEGER NOT NULL,
-    team TEXT NOT NULL CHECK(team IN ('bibs', 'colours')),
+    team      TEXT    NOT NULL CHECK(team IN ('bibs', 'colours')),
     FOREIGN KEY (player_id) REFERENCES players(id)
 );
 
--- Next game metadata (single-row: railway end)
-CREATE TABLE IF NOT EXISTS next_game_meta (
-    id INTEGER PRIMARY KEY CHECK(id = 1),
-    railway TEXT CHECK(railway IN ('bibs', 'colours'))
+-- Fee rates (amount in pence to avoid float arithmetic)
+CREATE TABLE IF NOT EXISTS fee_rates (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    effective_from TEXT    NOT NULL UNIQUE,
+    amount_pence   INTEGER NOT NULL CHECK (amount_pence > 0)
 );
+
+-- Payments received from individual players
+CREATE TABLE IF NOT EXISTS payments (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id    INTEGER NOT NULL,
+    amount_pence INTEGER NOT NULL CHECK (amount_pence > 0),
+    paid_date    TEXT    NOT NULL,
+    note         TEXT,
+    FOREIGN KEY (player_id) REFERENCES players(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_payments_player ON payments(player_id);
+
+-- Seed initial fee rate: £7.00 from 01/01/2026
+INSERT OR IGNORE INTO fee_rates (effective_from, amount_pence) VALUES ('2026-01-01', 700);

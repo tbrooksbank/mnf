@@ -9,12 +9,12 @@ $db = get_db();
 $players = $db->query("SELECT id, name FROM players ORDER BY name")->fetchAll();
 
 // Team sheet data for the "load from team sheet" button
-$next_game_rows = $db->query("SELECT player_id, team FROM next_game")->fetchAll();
+$next_game_rows = $db->query("SELECT player_id, team FROM next_game_players")->fetchAll();
 $teamsheet = ['bibs' => [], 'colours' => [], 'railway' => null];
 foreach ($next_game_rows as $r) {
     $teamsheet[$r['team']][] = (int)$r['player_id'];
 }
-$teamsheet['railway'] = $db->query("SELECT railway FROM next_game_meta WHERE id = 1")->fetchColumn() ?: null;
+$teamsheet['railway'] = $db->query("SELECT railway FROM next_game WHERE id = 1")->fetchColumn() ?: null;
 
 $errors  = [];
 $success = false;

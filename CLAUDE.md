@@ -30,10 +30,13 @@ website/
     teamsheet.php           # Public team sheet view
     login.php / logout.php
     admin/
-      index.php             # Admin dashboard (player count, match count, nav)
+      index.php             # Admin dashboard (player count, match count, outstanding fees, nav)
       add_match.php         # Record a match result
       players.php           # Add / remove players
       teamsheet.php         # Set next game teams + railway end
+      payments.php          # Player balance summary + record payments
+      fee_rates.php         # Manage per-game fee rates (effective date ranges)
+      import_edn.php        # Import historic match data from EDN format
 utils/
   db_setup.sql              # Schema — run once to create the DB
 ```
@@ -43,14 +46,18 @@ utils/
 ```sql
 players          (id, name UNIQUE)
 matches          (id, date, bibs_goals, bibs_railway, colours_goals, colours_railway)
-match_players    (id, match_id, player_id, team)   -- team IN ('bibs','colours')
-next_game        (id, player_id, team)              -- current team sheet
-next_game_meta   (id CHECK(id=1), railway)          -- single-row: railway end for next game
+match_players    (id, match_id, player_id, team)          -- team IN ('bibs','colours')
+next_game        (id CHECK(id=1), railway, teams_announced, expected_date)  -- single-row
+next_game_players(id, player_id, team)                    -- current team sheet players
+fee_rates        (id, effective_from UNIQUE, amount_pence) -- per-game fee history
+payments         (id, player_id, amount_pence, paid_date, note)
 ```
 
 `matches` has `CHECK (bibs_railway != colours_railway)` — exactly one team always has the railway end.
 
-`next_game_meta` uses `CHECK(id = 1)` to enforce a single row. Use `DELETE` + `INSERT` (not `UPDATE`) to replace it.
+`next_game` uses `CHECK(id = 1)` to enforce a single row. Use `DELETE` + `INSERT` (not `UPDATE`) to replace it. `teams_announced` (0/1) gates public visibility — the team sheet page only shows players when this is 1.
+
+`fee_rates.amount_pence` and `payments.amount_pence` store monetary values as integers (pence) to avoid float arithmetic. The applicable fee for a match is the rate with the highest `effective_from` ≤ match date.
 
 ## Domain concepts
 
@@ -58,7 +65,7 @@ next_game_meta   (id CHECK(id=1), railway)          -- single-row: railway end f
 
 **Railway end** — one team starts from the railway end of the pitch each game. Tracked on both matches (historical) and the next game team sheet. Stored as `'bibs'` or `'colours'`.
 
-**Team sheet** — the pre-announced player assignments for the next game. Stored in `next_game` (per-player rows) + `next_game_meta` (railway end). The "Load from team sheet" button on `add_match.php` copies all three values (bibs players, colours players, railway end) into the match form.
+**Team sheet** — the pre-announced player assignments for the next game. Stored in `next_game` (single metadata row: railway end, `teams_announced` flag, `expected_date`) + `next_game_players` (per-player rows). The "Load from team sheet" button on `add_match.php` copies bibs players, colours players, and railway end into the match form. Public pages only show the team sheet when `teams_announced = 1`.
 
 ## UI patterns
 
@@ -82,8 +89,11 @@ In `add_match.php`, each `.picker-header` contains a `<label class="railway-labe
 ## Admin flow
 
 1. **Add players** — `/admin/players.php`
-2. **Set team sheet** — `/admin/teamsheet.php`: assign players to Team A/B, designate which is Bibs and which has the railway end, save. Saves players to `next_game` and railway to `next_game_meta`.
+2. **Set team sheet** — `/admin/teamsheet.php`: assign players to Team A/B, designate which is Bibs and which has the railway end, set expected date, tick "Publish team sheet" to make it publicly visible. Saves to `next_game` + `next_game_players`.
 3. **Record match** — `/admin/add_match.php`: optionally click "Load from team sheet" to pre-fill players + railway radio, adjust as needed, enter goals, submit.
+4. **Payments** — `/admin/payments.php`: view per-player balances (matches played × fee rate − paid), record payments received.
+5. **Fee rates** — `/admin/fee_rates.php`: manage per-game fee rates with effective dates. Initial rate is £7.00 from 2026-01-01. Only matches from 2026-01-01 onwards count toward fees.
+6. **Import history** — `/admin/import_edn.php`: paste EDN-format historic match data, preview, and confirm import. Auto-creates any new players. Skips dates already in the DB.
 
 ## CSS notes
 

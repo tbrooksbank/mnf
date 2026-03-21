@@ -12,6 +12,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $bibs_players    = $_POST['bibs_players'] ?? [];
     $colours_players = $_POST['colours_players'] ?? [];
     $railway_post    = $_POST['railway'] ?? '';
+    $teams_announced = isset($_POST['teams_announced']) ? 1 : 0;
+    $expected_date   = trim($_POST['expected_date'] ?? '') ?: null;
 
     if (!empty(array_intersect($bibs_players, $colours_players))) {
         $errors[] = 'A player cannot be on both teams.';
@@ -22,15 +24,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         $db->exec("DELETE FROM next_game");
-        $stmt = $db->prepare("INSERT INTO next_game (player_id, team) VALUES (?, ?)");
+        $db->prepare("INSERT INTO next_game (id, railway, teams_announced, expected_date) VALUES (1, ?, ?, ?)")
+           ->execute([$railway_post, $teams_announced, $expected_date]);
+        $db->exec("DELETE FROM next_game_players");
+        $stmt = $db->prepare("INSERT INTO next_game_players (player_id, team) VALUES (?, ?)");
         foreach ($bibs_players as $pid) {
             $stmt->execute([(int)$pid, 'bibs']);
         }
         foreach ($colours_players as $pid) {
             $stmt->execute([(int)$pid, 'colours']);
         }
-        $db->exec("DELETE FROM next_game_meta");
-        $db->prepare("INSERT INTO next_game_meta (id, railway) VALUES (1, ?)")->execute([$railway_post]);
         $success = true;
     }
 }
@@ -62,10 +65,13 @@ foreach ($stats_rows as $r) {
 }
 
 // Current team sheet (to pre-populate)
-$next_game    = $db->query("SELECT player_id, team FROM next_game")->fetchAll();
-$curr_bibs    = array_map('intval', array_column(array_filter($next_game, fn($r) => $r['team'] === 'bibs'), 'player_id'));
-$curr_colours = array_map('intval', array_column(array_filter($next_game, fn($r) => $r['team'] === 'colours'), 'player_id'));
-$curr_railway = $db->query("SELECT railway FROM next_game_meta WHERE id = 1")->fetchColumn() ?: null;
+$next_game_players  = $db->query("SELECT player_id, team FROM next_game_players")->fetchAll();
+$curr_bibs    = array_map('intval', array_column(array_filter($next_game_players, fn($r) => $r['team'] === 'bibs'), 'player_id'));
+$curr_colours = array_map('intval', array_column(array_filter($next_game_players, fn($r) => $r['team'] === 'colours'), 'player_id'));
+$ng = $db->query("SELECT railway, teams_announced, expected_date FROM next_game WHERE id = 1")->fetch() ?: [];
+$curr_railway         = $ng['railway'] ?? null;
+$curr_teams_announced = (int)($ng['teams_announced'] ?? 0);
+$curr_expected_date   = $ng['expected_date'] ?? '';
 
 render_header('Set Next Game Teams', 'Admin');
 ?>
@@ -140,6 +146,18 @@ render_header('Set Next Game Teams', 'Admin');
                     <ul class="combobox-dropdown" id="dropdown-B" role="listbox"></ul>
                 </div>
             </div>
+        </div>
+
+        <div class="form-group">
+            <label for="expected_date">Date of next game</label>
+            <input type="date" id="expected_date" name="expected_date" value="<?= htmlspecialchars($curr_expected_date) ?>">
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" name="teams_announced" value="1"<?= $curr_teams_announced ? ' checked' : '' ?>>
+                Publish team sheet
+            </label>
         </div>
 
         <div class="form-submit-row">
