@@ -179,7 +179,7 @@ render_header($page_title, 'Team Sheet');
                     $score    = $bibs_goals . ' &ndash; ' . $colours_goals;
                     $date_fmt = (new DateTime($r['date']))->format('j M Y');
                 ?>
-                <tr class="ts-h2h-row">
+                <tr class="ts-h2h-row" data-href="/match.php?id=<?= (int)$r['match_id'] ?>">
                     <td><?= htmlspecialchars($date_fmt) ?></td>
                     <td class="ts-h2h-score"><?= $score ?></td>
                     <td class="<?= $result_class ?>"><?= htmlspecialchars($result) ?></td>
@@ -204,6 +204,10 @@ document.querySelectorAll('.ts-toggle').forEach(btn => {
         target.classList.toggle('is-collapsed', expanded);
         btn.querySelector('.ts-arrow').textContent = expanded ? '\u25B6' : '\u25BC';
     });
+});
+
+document.querySelectorAll('.ts-h2h-row[data-href]').forEach(row => {
+    row.addEventListener('click', () => { window.location.href = row.dataset.href; });
 });
 </script>
 <?php render_footer(); ?>

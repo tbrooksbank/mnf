@@ -393,6 +393,25 @@ body {
 .result-card--colours { border-left-color: var(--colours-color); }
 .result-card--draw    { border-left-color: var(--draw-color); }
 
+a.result-card {
+    display: flex;
+    text-decoration: none;
+    color: inherit;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, transform 0.1s ease;
+}
+a.result-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    transform: translateY(-1px);
+}
+
+.match-score-card {
+    margin-bottom: var(--spacing-lg);
+}
+.match-score-card .score {
+    font-size: 2rem;
+}
+
 .result-date {
     color: #888;
     font-size: 0.9rem;

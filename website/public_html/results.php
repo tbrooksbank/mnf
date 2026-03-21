@@ -21,7 +21,7 @@ render_header('Results', 'Results');
             elseif ($cg > $bg) $result = 'colours';
             else $result = 'draw';
         ?>
-        <div class="result-card result-card--<?= $result ?>">
+        <a class="result-card result-card--<?= $result ?>" href="/match.php?id=<?= $m['id'] ?>">
             <span class="result-date"><?= htmlspecialchars($m['date']) ?></span>
             <div class="result-score">
                 <span class="team-name">Bibs</span>
@@ -36,7 +36,7 @@ render_header('Results', 'Results');
                 <?php endif; ?>
                 <span class="railway-badge">Railway: <?= $m['bibs_railway'] ? 'Bibs' : 'Colours' ?></span>
             </div>
-        </div>
+        </a>
         <?php endforeach; ?>
     </div>
     <?php endif; ?>
