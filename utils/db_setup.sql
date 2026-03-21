@@ -28,3 +28,17 @@ CREATE TABLE match_players (
 
 -- Index for faster player queries
 CREATE INDEX idx_match_players_player ON match_players(player_id);
+
+-- Next game team sheet
+CREATE TABLE IF NOT EXISTS next_game (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    player_id INTEGER NOT NULL,
+    team TEXT NOT NULL CHECK(team IN ('bibs', 'colours')),
+    FOREIGN KEY (player_id) REFERENCES players(id)
+);
+
+-- Next game metadata (single-row: railway end)
+CREATE TABLE IF NOT EXISTS next_game_meta (
+    id INTEGER PRIMARY KEY CHECK(id = 1),
+    railway TEXT CHECK(railway IN ('bibs', 'colours'))
+);
