@@ -507,6 +507,247 @@ body {
 }
 
 /* ===== Team Sheet ===== */
+.player-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.player-card {
+    display: block;
+    padding: 0.55rem 0.85rem;
+    border-radius: var(--border-radius);
+    font-size: 1rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+}
+
+.player-card:hover { filter: brightness(0.94); }
+
+.player-card--bibs {
+    background: white;
+    color: var(--bibs-color);
+    border: 1.5px solid var(--bibs-color);
+}
+
+.player-card--colours {
+    background: white;
+    color: var(--colours-color);
+    border: 1.5px solid var(--colours-color);
+}
+
+/* Railway tracks strip */
+.railway-strip {
+    margin-top: var(--spacing-md);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    height: 22px;
+}
+
+.railway-strip-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.92);
+    z-index: 1;
+}
+
+.railway-strip::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: #8b6f52;
+    background-image:
+        linear-gradient(#444 0px, #444 3px, transparent 3px),
+        linear-gradient(transparent 18px, #444 18px, #444 21px, transparent 21px),
+        repeating-linear-gradient(90deg, transparent 0, transparent 10px, #6b4f35 10px, #6b4f35 14px);
+}
+
+/* Collapsible sections inside team cards */
+.ts-section {
+    margin-top: var(--spacing-md);
+    border-top: 1px solid rgba(0,0,0,0.08);
+    padding-top: var(--spacing-sm);
+}
+
+.ts-toggle {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: 0.85rem/1 inherit;
+    color: var(--primary-color);
+    padding: 0.2rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.ts-toggle:hover { text-decoration: underline; }
+
+.ts-arrow { font-size: 0.7rem; }
+
+.ts-body {
+    margin-top: var(--spacing-sm);
+}
+
+.ts-body.is-collapsed { display: none; }
+
+.ts-stats-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+}
+
+.ts-stats-table th {
+    text-align: left;
+    padding: 0.25rem 0.4rem;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    color: #666;
+    font-size: 0.78rem;
+}
+
+.ts-stats-table td {
+    padding: 0.25rem 0.4rem;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+}
+
+.ts-stats-table tr:last-child td { border-bottom: none; }
+
+/* Head-to-head section */
+.ts-h2h {
+    margin-top: var(--spacing-lg);
+    background: white;
+    border-radius: var(--border-radius);
+    padding: var(--spacing-md) var(--spacing-lg);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+
+.ts-h2h-empty {
+    color: #888;
+    font-style: italic;
+    font-size: 0.9rem;
+    margin-top: var(--spacing-sm);
+}
+
+.ts-h2h-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    margin-top: var(--spacing-sm);
+}
+
+.ts-h2h-table th {
+    text-align: left;
+    padding: 0.3rem 0.5rem;
+    border-bottom: 2px solid #eee;
+    color: var(--primary-color);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.ts-h2h-table td {
+    padding: 0.35rem 0.5rem;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.ts-h2h-table tr:last-child td { border-bottom: none; }
+
+.ts-h2h-score {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--primary-color);
+}
+
+/* H2H row hover (future clickable links) */
+.ts-h2h-row {
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+}
+.ts-h2h-row:hover { background-color: #f5f5f5; }
+
+/* H2H result column colours */
+.ts-result--draw    { color: #888; font-style: italic; }
+.ts-result--bibs    { color: var(--bibs-color);    font-weight: 600; }
+.ts-result--colours { color: var(--colours-color); font-weight: 600; }
+
+/* Railway badge (inline in h2) */
+.railway-badge-new {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 0.5rem;
+    padding: 0.15rem 0.5rem;
+    border-radius: 3px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.92);
+    vertical-align: middle;
+    background-color: #8b6f52;
+    background-image:
+        linear-gradient(#444 0px, #444 2px, transparent 2px),
+        linear-gradient(transparent 10px, #444 10px, #444 12px, transparent 12px),
+        repeating-linear-gradient(90deg, transparent 0, transparent 6px, #6b4f35 6px, #6b4f35 9px);
+}
+
+/* Team stats section */
+.ts-team-stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-md);
+}
+.ts-team-stat-col {
+    background: #fafafa;
+    border-radius: var(--border-radius);
+    padding: var(--spacing-md);
+    border-left: 4px solid #ccc;
+}
+.ts-team-stat-col--bibs    { border-left-color: var(--bibs-color); }
+.ts-team-stat-col--colours { border-left-color: var(--colours-color); }
+.ts-team-stat-name {
+    font-weight: 700;
+    font-size: 0.85rem;
+    margin-bottom: var(--spacing-sm);
+}
+.ts-team-stat-col--bibs    .ts-team-stat-name { color: var(--bibs-color); }
+.ts-team-stat-col--colours .ts-team-stat-name { color: var(--colours-color); }
+.ts-team-stat-row {
+    display: flex;
+    gap: var(--spacing-md);
+    flex-wrap: wrap;
+}
+.ts-stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 2rem;
+}
+.ts-stat-val {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+    line-height: 1;
+}
+.ts-stat-lbl {
+    font-size: 0.7rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-top: 0.15rem;
+}
+
 .teamsheet-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1025,6 +1266,36 @@ body {
     .assignment-control {
         width: auto;
     }
+
+    .collapsible-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .payment-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .payment-row-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-remove-btn {
+        align-self: flex-start;
+    }
+
+    .ts-h2h-table {
+        font-size: 0.8rem;
+    }
+
+    .ts-h2h-score {
+        font-size: 0.9rem;
+    }
+
+    .ts-team-stats-grid {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* ===== Payments ===== */
@@ -1073,3 +1344,97 @@ body {
 .stat-number--outstanding {
     color: var(--danger-color);
 }
+
+/* Collapsible section header */
+.collapsible-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-md);
+    flex-wrap: wrap;
+    gap: var(--spacing-sm);
+}
+
+.collapsible-header h2 {
+    margin-bottom: 0;
+}
+
+.collapsible-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.collapsible-toggle {
+    background: none;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.85rem;
+    color: var(--primary-color);
+    line-height: 1;
+    font-family: inherit;
+}
+
+.collapsible-toggle:hover {
+    background-color: #e8f0fe;
+}
+
+.toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-weight: normal;
+    white-space: nowrap;
+}
+
+#balances-body.is-collapsed {
+    display: none;
+}
+
+/* Multi-row payment form */
+.payment-row {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm) 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.payment-row:last-child {
+    border-bottom: none;
+}
+
+.payment-row-fields {
+    display: grid;
+    grid-template-columns: 2fr 1.2fr 1fr 1.5fr;
+    gap: var(--spacing-sm);
+    flex: 1;
+}
+
+.payment-row-fields .form-group {
+    margin-bottom: 0;
+}
+
+.payment-remove-btn {
+    flex-shrink: 0;
+    margin-bottom: 1px;
+}
+
+.payment-remove-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+}
+
+.payment-form-actions {
+    display: flex;
+    gap: var(--spacing-md);
+    margin-top: var(--spacing-md);
+    padding-top: var(--spacing-md);
+    border-top: 1px solid #eee;
+    align-items: center;
+}
+
