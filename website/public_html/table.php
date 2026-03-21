@@ -20,7 +20,7 @@ $stats = [];
 foreach ($rows as $row) {
     $id = $row['id'];
     if (!isset($stats[$id])) {
-        $stats[$id] = ['name' => $row['name'], 'P' => 0, 'W' => 0, 'D' => 0, 'L' => 0, 'GF' => 0, 'GA' => 0, 'Pts' => 0];
+        $stats[$id] = ['id' => $id, 'name' => $row['name'], 'P' => 0, 'W' => 0, 'D' => 0, 'L' => 0, 'GF' => 0, 'GA' => 0, 'Pts' => 0];
     }
     $s = &$stats[$id];
     $s['P']++;
@@ -74,7 +74,7 @@ render_header('Table', 'Table');
                 <?php $gd = $s['GF'] - $s['GA']; $pos = $i + 1; ?>
                 <tr class="<?= $pos === 1 ? 'rank-1' : ($pos <= 3 ? 'rank-top' : '') ?>">
                     <td><?= $pos ?></td>
-                    <td class="col-name"><?= htmlspecialchars($s['name']) ?></td>
+                    <td class="col-name"><a href="/player.php?id=<?= $s['id'] ?>" class="player-link"><?= htmlspecialchars($s['name']) ?></a></td>
                     <td><?= $s['P'] ?></td>
                     <td><?= $s['W'] ?></td>
                     <td><?= $s['D'] ?></td>

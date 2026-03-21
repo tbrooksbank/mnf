@@ -111,7 +111,7 @@ render_header($page_title, 'Team Sheet');
             <h2>Bibs<?php if ($railway === 'bibs'): ?><span class="railway-badge-new">Railway</span><?php endif; ?></h2>
             <div class="player-cards">
                 <?php foreach ($bibs as $p): ?>
-                <a class="player-card player-card--bibs"><?= htmlspecialchars($p['name']) ?></a>
+                <a class="player-card player-card--bibs" href="/player.php?id=<?= (int)$p['player_id'] ?>"><?= htmlspecialchars($p['name']) ?></a>
                 <?php endforeach; ?>
             </div>
         </div>
@@ -119,7 +119,7 @@ render_header($page_title, 'Team Sheet');
             <h2>Colours<?php if ($railway === 'colours'): ?><span class="railway-badge-new">Railway</span><?php endif; ?></h2>
             <div class="player-cards">
                 <?php foreach ($colours as $p): ?>
-                <a class="player-card player-card--colours"><?= htmlspecialchars($p['name']) ?></a>
+                <a class="player-card player-card--colours" href="/player.php?id=<?= (int)$p['player_id'] ?>"><?= htmlspecialchars($p['name']) ?></a>
                 <?php endforeach; ?>
             </div>
         </div>

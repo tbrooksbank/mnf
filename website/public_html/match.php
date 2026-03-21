@@ -13,7 +13,7 @@ $match = $stmt->fetch();
 if (!$match) { header('Location: /results.php'); exit; }
 
 $player_rows = $db->prepare("
-    SELECT mp.team, p.name
+    SELECT mp.player_id, mp.team, p.name
     FROM match_players mp
     JOIN players p ON p.id = mp.player_id
     WHERE mp.match_id = ?
@@ -60,7 +60,7 @@ render_header($page_title, 'Results');
             <h2>Bibs<?php if ($railway === 'bibs'): ?><span class="railway-badge-new">Railway</span><?php endif; ?></h2>
             <div class="player-cards">
                 <?php foreach ($bibs as $p): ?>
-                <a class="player-card player-card--bibs"><?= htmlspecialchars($p['name']) ?></a>
+                <a class="player-card player-card--bibs" href="/player.php?id=<?= (int)$p['player_id'] ?>"><?= htmlspecialchars($p['name']) ?></a>
                 <?php endforeach; ?>
             </div>
         </div>
@@ -68,7 +68,7 @@ render_header($page_title, 'Results');
             <h2>Colours<?php if ($railway === 'colours'): ?><span class="railway-badge-new">Railway</span><?php endif; ?></h2>
             <div class="player-cards">
                 <?php foreach ($colours as $p): ?>
-                <a class="player-card player-card--colours"><?= htmlspecialchars($p['name']) ?></a>
+                <a class="player-card player-card--colours" href="/player.php?id=<?= (int)$p['player_id'] ?>"><?= htmlspecialchars($p['name']) ?></a>
                 <?php endforeach; ?>
             </div>
         </div>
