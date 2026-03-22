@@ -56,6 +56,7 @@ foreach ($rows as $row) {
     elseif ($gf === $ga) { $s['D']++; $s['Pts'] += 1; $s['form'][] = 'D'; }
     else                 { $s['L']++;                  $s['form'][] = 'L'; }
 }
+unset($s);
 
 usort($stats, function ($a, $b) {
     $gd_a = $a['GF'] - $a['GA'];
