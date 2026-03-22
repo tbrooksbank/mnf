@@ -144,6 +144,9 @@ render_header(htmlspecialchars($player['name']), 'Table');
                 <?php else: ?>
                 <span class="balance-credit-text">&pound;<?= number_format(abs($balance_pence) / 100, 2) ?> credit</span>
                 <?php endif; ?>
+                <?php if (!empty($fee_matches)): ?>
+                <a href="/player_statement.php?id=<?= $id ?>" class="statement-link">View full statement &rarr;</a>
+                <?php endif; ?>
             </div>
             <?php if (!empty($unfunded)): ?>
             <p class="ts-h2h-empty"><?= count($unfunded) ?> unpaid game(s):</p>
