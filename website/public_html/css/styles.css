@@ -454,7 +454,8 @@ a.result-card:hover {
 }
 
 .result-badge--win  { background-color: #e8f5e9; color: var(--win-color); }
-.result-badge--draw { background-color: #fce4ec; color: var(--draw-color); }
+.result-badge--draw { background-color: #f5f5f5; color: #757575; }
+.result-badge--loss { background-color: #ffebee; color: var(--danger-color); }
 
 .railway-badge {
     font-size: 0.8rem;
@@ -463,6 +464,61 @@ a.result-card:hover {
 }
 
 /* ===== League Table ===== */
+.table-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: var(--spacing-md);
+}
+
+.table-filter__quick {
+    display: flex;
+    gap: 0.4rem;
+}
+
+.table-filter__form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.table-filter__dates {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.table-filter__dates label {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.table-filter__dates input[type="date"] {
+    padding: 0.25rem 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+    font-size: 0.9rem;
+    font-family: inherit;
+}
+
+.table-filter__dates input[type="date"]:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+@media (max-width: 768px) {
+    .table-filter {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
 .table-wrapper {
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
@@ -525,6 +581,31 @@ a.result-card:hover {
     filter: brightness(0.96);
 }
 
+.league-table th.col-form,
+.league-table td.col-form { white-space: nowrap; }
+
+.form-dots {
+    display: flex;
+    gap: 3px;
+    align-items: center;
+}
+
+.form-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.form-dot--w { background-color: #e8f5e9; color: var(--win-color); }
+.form-dot--d { background-color: #f5f5f5; color: #757575; }
+.form-dot--l { background-color: #ffebee; color: var(--danger-color); }
+
 /* ===== Player Page ===== */
 .player-stat-grid {
     display: flex;
@@ -554,6 +635,15 @@ a.result-card:hover {
     font-size: 0.7rem;
     color: var(--text-muted);
     text-transform: uppercase;
+}
+
+.section-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin: var(--spacing-md) 0 0.5rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
 }
 
 .pay-summary {

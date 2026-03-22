@@ -12,17 +12,19 @@ $stmt->execute([$id]);
 $player = $stmt->fetch();
 if (!$player) { header('Location: /table.php'); exit; }
 
-// --- All-time stats ---
-$stat_rows = $db->prepare("
-    SELECT mp.team, m.bibs_goals, m.colours_goals
+// --- All matches (most recent first) ---
+$match_stmt = $db->prepare("
+    SELECT m.id, m.date, mp.team, m.bibs_goals, m.colours_goals
     FROM match_players mp
     JOIN matches m ON m.id = mp.match_id
     WHERE mp.player_id = ?
+    ORDER BY m.date DESC
 ");
-$stat_rows->execute([$id]);
+$match_stmt->execute([$id]);
+$match_rows = $match_stmt->fetchAll();
 
 $stats = ['P' => 0, 'W' => 0, 'D' => 0, 'L' => 0, 'GF' => 0, 'GA' => 0, 'Pts' => 0];
-foreach ($stat_rows->fetchAll() as $r) {
+foreach ($match_rows as $r) {
     $stats['P']++;
     if ($r['team'] === 'bibs') { $gf = $r['bibs_goals'];   $ga = $r['colours_goals']; }
     else                       { $gf = $r['colours_goals']; $ga = $r['bibs_goals']; }
@@ -32,6 +34,8 @@ foreach ($stat_rows->fetchAll() as $r) {
     elseif ($gf === $ga) { $stats['D']++; $stats['Pts'] += 1; }
     else                 { $stats['L']++; }
 }
+
+$recent_matches = array_slice($match_rows, 0, 3);
 $win_pct = $stats['P'] > 0 ? round($stats['W'] / $stats['P'] * 100) : 0;
 $gd      = $stats['GF'] - $stats['GA'];
 
@@ -53,6 +57,17 @@ $fee_matches = $fee_stmt->fetchAll();
 $paid_stmt = $db->prepare("SELECT COALESCE(SUM(amount_pence), 0) FROM payments WHERE player_id = ?");
 $paid_stmt->execute([$id]);
 $total_paid_pence = (int)$paid_stmt->fetchColumn();
+
+// --- Recent payments (last 3) ---
+$recent_pay_stmt = $db->prepare("
+    SELECT amount_pence, paid_date, note
+    FROM payments
+    WHERE player_id = ?
+    ORDER BY paid_date DESC, id DESC
+    LIMIT 3
+");
+$recent_pay_stmt->execute([$id]);
+$recent_payments = $recent_pay_stmt->fetchAll();
 
 $total_owed_pence = array_sum(array_column($fee_matches, 'fee_pence'));
 $balance_pence    = $total_owed_pence - $total_paid_pence;
@@ -87,6 +102,33 @@ render_header(htmlspecialchars($player['name']), 'Table');
         <div class="player-stat-item"><span class="ps-val"><?= $stats['Pts'] ?></span><span class="ps-lbl">Pts</span></div>
     </div>
 
+    <?php if (!empty($recent_matches)): ?>
+    <?php
+    function player_match_result($r) {
+        $gf = $r['team'] === 'bibs' ? (int)$r['bibs_goals'] : (int)$r['colours_goals'];
+        $ga = $r['team'] === 'bibs' ? (int)$r['colours_goals'] : (int)$r['bibs_goals'];
+        if ($gf > $ga) return ['W', 'win'];
+        if ($gf === $ga) return ['D', 'draw'];
+        return ['L', 'loss'];
+    }
+    ?>
+    <h2 class="section-title">Recent Games</h2>
+    <table class="ts-h2h-table">
+        <thead><tr><th>Date</th><th>Team</th><th>Score</th><th>Result</th></tr></thead>
+        <tbody>
+        <?php foreach ($recent_matches as $r): ?>
+        <?php [$label, $cls] = player_match_result($r); ?>
+        <tr class="ts-h2h-row" data-href="/match.php?id=<?= (int)$r['id'] ?>">
+            <td><?= htmlspecialchars(date('j M Y', strtotime($r['date']))) ?></td>
+            <td><?= $r['team'] === 'bibs' ? 'Bibs' : 'Colours' ?></td>
+            <td class="ts-h2h-score"><?= (int)$r['bibs_goals'] ?> &ndash; <?= (int)$r['colours_goals'] ?></td>
+            <td><span class="result-badge result-badge--<?= $cls ?>"><?= $label ?></span></td>
+        </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
+    <?php endif; ?>
+
     <div class="ts-h2h">
         <button class="ts-toggle" aria-expanded="false" data-target="payments-body">
             <span class="ts-arrow">&#9654;</span> Payments
@@ -120,8 +162,47 @@ render_header(htmlspecialchars($player['name']), 'Table');
             <?php else: ?>
             <p class="ts-h2h-empty">All games paid up.</p>
             <?php endif; ?>
+            <?php if (!empty($recent_payments)): ?>
+            <p class="ts-h2h-empty" style="margin-top:1rem;">Recent payments:</p>
+            <table class="ts-h2h-table">
+                <thead><tr><th>Date</th><th>Amount</th><th>Note</th></tr></thead>
+                <tbody>
+                <?php foreach ($recent_payments as $p): ?>
+                <tr>
+                    <td><?= htmlspecialchars(date('j M Y', strtotime($p['paid_date']))) ?></td>
+                    <td>&pound;<?= number_format((int)$p['amount_pence'] / 100, 2) ?></td>
+                    <td><?= htmlspecialchars($p['note'] ?? '') ?></td>
+                </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+            <?php endif; ?>
         </div>
     </div>
+
+    <?php if (!empty($match_rows)): ?>
+    <div class="ts-h2h">
+        <button class="ts-toggle" aria-expanded="false" data-target="all-games-body">
+            <span class="ts-arrow">&#9654;</span> All Games (<?= count($match_rows) ?>)
+        </button>
+        <div id="all-games-body" class="ts-body is-collapsed">
+            <table class="ts-h2h-table">
+                <thead><tr><th>Date</th><th>Team</th><th>Score</th><th>Result</th></tr></thead>
+                <tbody>
+                <?php foreach ($match_rows as $r): ?>
+                <?php [$label, $cls] = player_match_result($r); ?>
+                <tr class="ts-h2h-row" data-href="/match.php?id=<?= (int)$r['id'] ?>">
+                    <td><?= htmlspecialchars(date('j M Y', strtotime($r['date']))) ?></td>
+                    <td><?= $r['team'] === 'bibs' ? 'Bibs' : 'Colours' ?></td>
+                    <td class="ts-h2h-score"><?= (int)$r['bibs_goals'] ?> &ndash; <?= (int)$r['colours_goals'] ?></td>
+                    <td><span class="result-badge result-badge--<?= $cls ?>"><?= $label ?></span></td>
+                </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <?php endif; ?>
 </div>
 
 <script>
