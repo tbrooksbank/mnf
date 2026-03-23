@@ -6,8 +6,9 @@ $db = get_db();
 
 $recent_match = $db->query("SELECT * FROM matches ORDER BY date DESC LIMIT 1")->fetch();
 
-$ng = $db->query("SELECT teams_announced FROM next_game WHERE id = 1")->fetch() ?: [];
+$ng = $db->query("SELECT teams_announced, railway FROM next_game WHERE id = 1")->fetch() ?: [];
 $teams_announced = (bool)($ng['teams_announced'] ?? 0);
+$railway = $ng['railway'] ?? null;
 
 $next_game = [];
 if ($teams_announced) {
@@ -33,16 +34,16 @@ render_header('Home', 'Home');
         <p class="tbc">Teams TBC — check back soon.</p>
         <?php else: ?>
         <div class="teamsheet-grid">
-            <div class="team-card team-card--bibs">
-                <h3>Bibs</h3>
+            <div class="team-card team-card--bibs<?= $railway === 'bibs' ? ' team-card--railway' : '' ?>">
+                <h3>Bibs<?php if ($railway === 'bibs'): ?><span class="railway-badge-new">Railway</span><?php endif; ?></h3>
                 <ul class="player-list">
                     <?php foreach ($bibs as $p): ?>
                     <li><?= htmlspecialchars($p['name']) ?></li>
                     <?php endforeach; ?>
                 </ul>
             </div>
-            <div class="team-card team-card--colours">
-                <h3>Colours</h3>
+            <div class="team-card team-card--colours<?= $railway === 'colours' ? ' team-card--railway' : '' ?>">
+                <h3>Colours<?php if ($railway === 'colours'): ?><span class="railway-badge-new">Railway</span><?php endif; ?></h3>
                 <ul class="player-list">
                     <?php foreach ($colours as $p): ?>
                     <li><?= htmlspecialchars($p['name']) ?></li>

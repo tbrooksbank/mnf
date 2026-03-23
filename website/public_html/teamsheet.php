@@ -77,10 +77,15 @@ if (!empty($bibs_ids) && !empty($colours_ids)) {
     $set_b = implode(',', $colours_ids_sorted);
 
     $stmt = $db->prepare("
-        WITH team_sets AS (
+        WITH sorted_mp AS (
+            SELECT match_id, team, player_id
+            FROM match_players
+            ORDER BY match_id, team, player_id
+        ),
+        team_sets AS (
             SELECT match_id, team,
-                   GROUP_CONCAT(player_id ORDER BY player_id) AS player_set
-            FROM match_players GROUP BY match_id, team
+                   GROUP_CONCAT(player_id) AS player_set
+            FROM sorted_mp GROUP BY match_id, team
         ),
         sides AS (
             SELECT b.match_id, b.player_set AS bibs_set, c.player_set AS colours_set
