@@ -48,6 +48,10 @@ render_header('Admin', 'Admin');
             <span class="admin-nav-icon">&#9917;</span>
             <span>Add Match Result</span>
         </a>
+        <a href="/admin/edit_matches.php" class="admin-nav-link">
+            <span class="admin-nav-icon">&#9998;</span>
+            <span>Edit Past Results</span>
+        </a>
         <a href="/admin/players.php" class="admin-nav-link">
             <span class="admin-nav-icon">&#128101;</span>
             <span>Manage Players</span>
