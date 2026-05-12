@@ -1117,6 +1117,27 @@ a.result-card:hover {
     border-bottom: none;
 }
 
+.player-admin-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.player-search {
+    width: 100%;
+    padding: 0.6rem 0.8rem;
+    margin-bottom: var(--spacing-md);
+    font-size: 1rem;
+    border: 1px solid #ccc;
+    border-radius: var(--border-radius);
+    box-sizing: border-box;
+}
+
+.player-search:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
 /* ===== Player Picker (teamsheet admin) ===== */
 
 .picker-layout {

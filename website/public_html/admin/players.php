@@ -38,6 +38,9 @@ render_header('Manage Players', 'Admin');
     <h1 class="page-title">Manage Players</h1>
     <a href="/admin/" class="back-link">&larr; Back to dashboard</a>
 
+    <?php if (isset($_GET['renamed'])): ?>
+    <div class="alert alert-success">Player renamed.</div>
+    <?php endif; ?>
     <?php if ($success): ?>
     <div class="alert alert-success"><?= $success ?></div>
     <?php endif; ?>
@@ -63,18 +66,35 @@ render_header('Manage Players', 'Admin');
         <?php if (empty($players)): ?>
         <p class="empty-state">No players yet.</p>
         <?php else: ?>
-        <ul class="player-admin-list">
+        <input type="text" id="player-search" class="player-search" placeholder="Search players…" autocomplete="off">
+        <ul class="player-admin-list" id="player-admin-list">
             <?php foreach ($players as $p): ?>
-            <li class="player-admin-item">
+            <li class="player-admin-item" data-name="<?= htmlspecialchars(strtolower($p['name'])) ?>">
                 <span><?= htmlspecialchars($p['name']) ?></span>
-                <form method="post" style="display:inline"
-                      onsubmit="return confirm('Remove <?= htmlspecialchars(addslashes($p['name'])) ?>?')">
-                    <input type="hidden" name="player_id" value="<?= $p['id'] ?>">
-                    <button type="submit" name="delete_player" class="btn btn-danger btn-sm">Remove</button>
-                </form>
+                <div class="player-admin-actions">
+                    <a class="btn btn-sm btn-primary" href="/admin/edit_player.php?id=<?= $p['id'] ?>">Edit</a>
+                    <form method="post" style="display:inline"
+                          onsubmit="return confirm('Remove <?= htmlspecialchars(addslashes($p['name'])) ?>?')">
+                        <input type="hidden" name="player_id" value="<?= $p['id'] ?>">
+                        <button type="submit" name="delete_player" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                </div>
             </li>
             <?php endforeach; ?>
         </ul>
+        <script>
+        (function () {
+            const input = document.getElementById('player-search');
+            const items = document.querySelectorAll('#player-admin-list .player-admin-item');
+            if (!input || !items.length) return;
+            input.addEventListener('input', function () {
+                const q = input.value.trim().toLowerCase();
+                items.forEach(function (li) {
+                    li.style.display = !q || li.dataset.name.includes(q) ? '' : 'none';
+                });
+            });
+        })();
+        </script>
         <?php endif; ?>
     </div>
 </div>
